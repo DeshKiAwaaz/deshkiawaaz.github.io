@@ -1,0 +1,36 @@
+name: Update backup copy
+
+# Copies the built site from the `site` branch of DeshKiAwaaz/DeshKiAwaaz and
+# publishes it on GitHub Pages, as a backup that does not depend on Cloudflare.
+on:
+  schedule:
+    - cron: "23 */3 * * *" # every 3 hours
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: DeshKiAwaaz/DeshKiAwaaz
+          ref: site
+          path: site
+      - run: rm -rf site/.git
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
